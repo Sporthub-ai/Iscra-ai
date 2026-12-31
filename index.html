@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10111a"><meta name="description" content="AI-помощник для идей, постов и коротких видео">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg">
+<title>Искра AI — контент за минуту</title>
+<style>
+:root{--bg:#0e1018;--card:#181b28;--muted:#a7abc0;--text:#f5f6ff;--accent:#9d7bff;--line:#2b3042}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% -10%,#34235d 0,transparent 35%),var(--bg);color:var(--text);font:16px system-ui,-apple-system,sans-serif}
+main{max-width:850px;margin:auto;padding:24px 18px 60px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:850;font-size:22px;letter-spacing:-.5px}.brand span{color:var(--accent)}.pill{border:1px solid #514276;color:#d9ccff;border-radius:99px;padding:7px 11px;font-size:12px}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.05;letter-spacing:-1.7px;margin:42px 0 12px}.sub{color:var(--muted);line-height:1.55;max-width:590px}
+.card{background:#181b28eF;border:1px solid var(--line);border-radius:22px;padding:20px;margin-top:24px;box-shadow:0 20px 70px #0003}
+label{display:block;font-size:13px;color:#c9cce0;margin:16px 0 8px}input,select,textarea{width:100%;background:#10131e;border:1px solid #33394d;border-radius:12px;color:var(--text);padding:13px;font:inherit;outline:none}textarea{min-height:94px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:13px;padding:14px 18px;background:linear-gradient(100deg,#8b66f6,#bd75e8);color:white;font-weight:750;font-size:15px;cursor:pointer}.btn:disabled{opacity:.55}.secondary{background:#252a3b;border:1px solid #3b425a}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.result{white-space:pre-wrap;line-height:1.65;color:#f0efff}.hint{font-size:12px;color:var(--muted);line-height:1.5}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.tab{background:#202437;color:#c7c9dc;border:1px solid #343a50;padding:8px 12px;border-radius:99px;cursor:pointer}.tab.active{background:#493879;border-color:#9d7bff;color:white}.footer{color:#858aa2;font-size:12px;margin-top:26px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.card{padding:16px}h1{margin-top:34px}}
+</style>
+</head>
+<body><main>
+<div class="top"><div class="brand">✦ Искра<span>AI</span></div><div class="pill" id="mode">ДЕМО-РЕЖИМ</div></div>
+<h1>Контент, который<br>не приходится вымучивать.</h1>
+<p class="sub">Идеи для постов, сценарии Reels и тексты для бизнеса — за минуту. Заполни пару полей и получи заготовку, которую можно сразу доработать и опубликовать.</p>
+<div class="tabs"><button class="tab active" data-kind="post">Пост</button><button class="tab" data-kind="reels">Reels / Shorts</button><button class="tab" data-kind="plan">План на неделю</button><button class="tab" data-kind="offer">Продажи</button></div>
+<section class="card">
+<label for="topic">О чём контент?</label><input id="topic" placeholder="Например: кофейня, ремонт, семейная фотосессия">
+<div class="grid"><div><label for="audience">Для кого?</label><input id="audience" placeholder="Молодые родители"></div><div><label for="tone">Стиль</label><select id="tone"><option>Дружелюбный</option><option>Экспертный</option><option>С юмором</option><option>Премиальный</option><option>Энергичный</option></select></div></div>
+<label for="details">Что важно упомянуть? (необязательно)</label><textarea id="details" placeholder="Преимущества, цена, акция, особенности..."></textarea>
+<div class="actions"><button class="btn" id="generate">✨ Создать контент</button><button class="btn secondary" id="clear">Очистить</button></div>
+<p class="hint" id="status">В демо-режиме генерация работает локально. Для настоящей AI-генерации подключите серверный API.</p>
+</section>
+<section class="card" id="outputCard" hidden><div class="top"><strong>Ваш результат</strong><span class="pill">ГОТОВО</span></div><p class="result" id="result"></p><div class="actions"><button class="btn" id="copy">Скопировать текст</button><button class="btn secondary" id="again">Новый вариант</button></div></section>
+<section class="card"><strong>Тарифы — концепция</strong><div class="grid"><div><h3>Бесплатно</h3><p class="hint">5 генераций в день · базовые форматы</p></div><div><h3>Искра PRO</h3><p class="hint">Безлимит в рамках fair use · больше форматов · история и бренд-голос</p><b>299 ₽ / месяц*</b></div></div><p class="hint">*Цена для проверки спроса, не подключённая оплата. Не списываем деньги.</p></section>
+<p class="footer">Искра AI · MVP 0.1 · Не отправляйте сюда пароли, персональные или конфиденциальные данные.</p>
+</main>
+<script>
+let kind='post', last='';
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');kind=b.dataset.kind});
+function make(){
+ const topic=document.querySelector('#topic').value.trim()||'мой проект', audience=document.querySelector('#audience').value.trim()||'моя аудитория', tone=document.querySelector('#tone').value, details=document.querySelector('#details').value.trim();
+ const intro={post:`Есть тема, о которой стоит поговорить: ${topic}.`,reels:`Сценарий короткого видео: «${topic} за 20 секунд».`,plan:`Контент-план на 7 дней для темы «${topic}»:`,offer:`Предложение для ${audience}:`};
+ let body='';
+ if(kind==='post') body=`${intro.post}\n\nЕсли вы ${audience.toLowerCase()}, сохраните этот пост — собрали самое важное.\n\n1. Начните с простой и понятной идеи.\n2. Покажите конкретную пользу на примере.\n3. Добавьте личную деталь или отзыв.\n\n${details?details+'\n\n':''}А что для вас важнее всего в этой теме? Напишите в комментариях.\n\n#${topic.replace(/[^a-zа-я0-9]/gi,'')} #полезное`;
+ if(kind==='reels') body=`${intro.reels}\n\n0–3 сек. — Хук: «Вы всё ещё делаете это по-старому?»\n3–8 сек. — Покажите проблему или частую ошибку.\n8–15 сек. — Дайте 2–3 быстрых решения по теме «${topic}».\n15–20 сек. — Финал: «Сохраните, чтобы не потерять, и задайте вопрос в комментариях».\n\nТон: ${tone.toLowerCase()}. ${details}`;
+ if(kind==='plan') body=`${intro.plan}\n\nПн — знакомство: кто вы и чем полезны.\nВт — короткий совет по теме.\nСр — разбор частой ошибки.\nЧт — закулисье процесса.\nПт — история клиента / кейс (только реальный).\nСб — ответы на частые вопросы.\nВс — итоги недели и вопрос аудитории.\n\nАудитория: ${audience}. Стиль: ${tone}. ${details}`;
+ if(kind==='offer') body=`${intro.offer}\n\nЧто предлагаем: ${topic}.\n\nПочему стоит обратить внимание: объясните одну главную выгоду, добавьте конкретный пример и подтвердите обещание фактами.\n\nСледующий шаг: «Напишите нам — подскажем, подойдёт ли вам решение».\n\nДополнительно: ${details||'добавьте условия, сроки и цену до публикации'}\n\nВажно: не публикуйте неподтверждённые гарантии и выдуманные отзывы.`;
+ return `Черновик в стиле «${tone}»\n\n${body}\n\n—\nИдея для улучшения: добавьте реальную фотографию, цифру или личный пример — так текст будет убедительнее.`;
+}
+document.querySelector('#generate').onclick=async()=>{
+ const btn=document.querySelector('#generate');btn.disabled=true;btn.textContent='Создаю…';
+ try{
+  const endpoint=localStorage.getItem('spark_endpoint');
+  if(endpoint){const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,topic:topic.value,audience:audience.value,tone:tone.value,details:details.value})});if(!r.ok)throw new Error('API '+r.status);const data=await r.json();last=data.text||data.output||'Пустой ответ API';document.querySelector('#mode').textContent='AI API';}
+  else{await new Promise(r=>setTimeout(r,450));last=make();}
+  document.querySelector('#result').textContent=last;document.querySelector('#outputCard').hidden=false;document.querySelector('#status').textContent=endpoint?'Ответ получен от подключённого API.':'Демо-шаблон создан. Подключите API, чтобы получать ответы настоящей нейросети.';
+ }catch(e){document.querySelector('#status').textContent='Не удалось обратиться к API: '+e.message+'. Проверьте адрес сервера.'}
+ finally{btn.disabled=false;btn.textContent='✨ Создать контент'}
+};
+document.querySelector('#copy').onclick=async()=>{await navigator.clipboard.writeText(last);document.querySelector('#copy').textContent='Скопировано ✓';setTimeout(()=>document.querySelector('#copy').textContent='Скопировать текст',1500)};
+document.querySelector('#again').onclick=()=>document.querySelector('#generate').click();
+document.querySelector('#clear').onclick=()=>{['topic','audience','details'].forEach(id=>document.getElementById(id).value='');document.querySelector('#outputCard').hidden=true};
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});\n</script></body></html>

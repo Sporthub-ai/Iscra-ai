@@ -1,0 +1,16 @@
+{
+  "name": "Искра AI — контент за минуту",
+  "short_name": "Искра AI",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0e1018",
+  "theme_color": "#10111a",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
